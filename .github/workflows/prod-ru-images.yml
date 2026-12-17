@@ -1,0 +1,114 @@
+# Build and publish Russian-localized production images (linux/amd64) to GHCR
+# from our fork's `prod-ru` release tags (`v<upstream>-ru.<N>`).
+name: Prod RU Images
+
+on:
+  push:
+    tags:
+      - "v*-ru.*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Image tag without leading v (e.g. 1.126.0-ru.1)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: prod-ru-images-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify-ru:
+    name: Verify RU locale & migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      image_prefix: ${{ steps.meta.outputs.image_prefix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Resolve version tag
+        id: meta
+        run: |
+          set -euo pipefail
+          if [ -n "${{ inputs.version }}" ]; then
+            ver="${{ inputs.version }}"
+          else
+            ver="${GITHUB_REF_NAME#v}"
+          fi
+          if ! [[ "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+-ru\.[0-9]+$ ]]; then
+            echo "::error::Expected version like 1.126.0-ru.1, got '$ver'" >&2
+            exit 1
+          fi
+          prefix=$(printf 'ghcr.io/%s' "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+          echo "image_prefix=$prefix" >> "$GITHUB_OUTPUT"
+
+      - name: Check ru.json integrity and locale registration
+        run: |
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+
+          ru = json.loads(Path("frontend/messages/ru.json").read_text(encoding="utf-8"))
+          assert isinstance(ru, dict) and len(ru) > 20, "ru.json unexpectedly small"
+          raw = Path("frontend/messages/ru.json").read_text(encoding="utf-8")
+          assert re.search(r"[А-Яа-яЁё]", raw), "ru.json contains no Cyrillic text"
+          locales_ts = Path("frontend/src/lib/locales.ts").read_text(encoding="utf-8")
+          assert '"ru"' in locales_ts and 'defaultLocale: Locale = "ru"' in locales_ts
+          user_py = Path("backend/app/schemas/user.py").read_text(encoding="utf-8")
+          assert '"ru"' in user_py
+          print("RU locale check passed")
+          PY
+
+  build:
+    name: Build ${{ matrix.image }} (amd64)
+    needs: verify-ru
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: backend
+            context: .
+            file: backend/Dockerfile
+            build_args: EXTRAS=--extra browser
+          - image: frontend
+            context: ./frontend
+            file: frontend/Dockerfile
+            build_args: ""
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Sign in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          platforms: linux/amd64
+          push: true
+          build-args: ${{ matrix.build_args }}
+          tags: |
+            ${{ needs.verify-ru.outputs.image_prefix }}-${{ matrix.image }}:${{ needs.verify-ru.outputs.version }}
+            ${{ needs.verify-ru.outputs.image_prefix }}-${{ matrix.image }}:latest-ru
+          cache-from: type=gha,scope=prod-ru-${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=prod-ru-${{ matrix.image }}
