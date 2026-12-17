@@ -15,6 +15,7 @@ export const locales = [
   "nl",
   "pt",
   "uk",
+  "ru",
   "vi",
   "zh-hans",
   "zh-hant",
@@ -22,4 +23,4 @@ export const locales = [
 
 export type Locale = (typeof locales)[number];
 
-export const defaultLocale: Locale = "en";
+export const defaultLocale: Locale = "ru";

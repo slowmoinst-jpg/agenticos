@@ -62,6 +62,7 @@ export function getLocaleLabel(locale: Locale): string {
     nl: "Nederlands",
     pt: "Português",
     uk: "Українська",
+    ru: "Русский",
     // i18n-exempt: invariant native language autonym, as with the other language names.
     vi: "Tiếng Việt",
     // i18n-exempt: invariant native language autonym, as with the other language names.
@@ -82,6 +83,7 @@ export function getLocaleFlag(locale: Locale): string {
     nl: "🇳🇱",
     pt: "🇧🇷",
     uk: "🇺🇦",
+    ru: "🇷🇺",
     vi: "🇻🇳",
     "zh-hans": "🇨🇳",
     "zh-hant": "🇹🇼",
