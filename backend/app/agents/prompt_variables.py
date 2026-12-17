@@ -49,6 +49,7 @@ LANGUAGE_NAMES = {
     "nl": "Dutch",
     "pt": "Brazilian Portuguese",
     "uk": "Ukrainian",
+    "ru": "Russian",
     "vi": "Vietnamese",
     "zh-hans": "Simplified Chinese",
     "zh-hant": "Traditional Chinese",
