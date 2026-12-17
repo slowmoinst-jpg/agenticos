@@ -46,7 +46,7 @@ from app.schemas.memory import (
 from app.services.access import PROJECT, resolve_access
 from app.services.authz import PrincipalService
 from app.services.conversation_search import readable_message_conversations
-from app.services.memory import _claims
+from app.services.memory import _claims, _embeddings
 from app.services.memory._native import (
     MemoryFileIndexEntry,
     person_still_exists,
@@ -225,6 +225,11 @@ async def recall(
     related_to: UUID | None = None,
     subject: str | None = None,
 ) -> list[ClaimView]:
+    embedded = (
+        await _embeddings.embed_query_for_org(organization_id=organization_id, query=query)
+        if query.strip()
+        else None
+    )
     async with get_db_context() as db:
         allowed = list(scopes)
         if reading_member is not None:
@@ -255,6 +260,9 @@ async def recall(
             object_id=object_id,
             related_to=related_to,
             subject=subject,
+            query_embedding=embedded[0] if embedded is not None else None,
+            embedding_model=embedded[1] if embedded is not None else None,
+            embedding_dim=embedded[2] if embedded is not None else None,
         )
         views = [_view(row) for row in rows]
         if known_at is None:
