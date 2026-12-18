@@ -54,7 +54,7 @@ from app.db.models.group import Group, GroupMember
 from app.db.models.knowledge_base import KnowledgeBase
 from app.db.models.mcp_connection import McpConnection
 from app.db.models.memory import AgentMemoryFile
-from app.db.models.memory_claim import MemoryInboxRule, MemorySourceAuthority
+from app.db.models.memory_claim import MemoryEmbeddingConfig, MemoryInboxRule, MemorySourceAuthority
 from app.db.models.notification_route import NotificationRoute
 from app.db.models.organization import Organization, OrganizationMember
 from app.db.models.organization_assistant import OrganizationAssistant
@@ -113,6 +113,7 @@ from app.schemas.mcp_connection import (
     PortalPollIntervalUpdate,
 )
 from app.schemas.memory import (
+    MemoryEmbeddingConfigUpdate,
     MemoryInboxRuleUpdate,
     MemoryNoteAutoUpdate,
     MemoryNoteUpdate,
@@ -220,6 +221,8 @@ UPDATE_TARGETS: dict[type[BaseModel], type[DeclarativeBase] | None] = {
     ServiceConnectionUpdate: ServiceConnection,
     SystemAgentUpdate: SystemAgentProfile,
     McpConnectionUpdate: McpConnection,
+    # A full provider configuration upserts this row; the service derives the vector width.
+    MemoryEmbeddingConfigUpdate: MemoryEmbeddingConfig,
     MemoryNoteUpdate: AgentMemoryFile,
     MemoryNoteAutoUpdate: AgentMemoryFile,
     MemoryInboxRuleUpdate: MemoryInboxRule,
@@ -472,9 +475,9 @@ class TestNothingDumpsAnUpdateItself:
         root = Path(__file__).resolve().parent.parent
         searched = root / "app" / package
         offenders = sorted(
-            str(path.relative_to(root))
+            path.relative_to(root).as_posix()
             for path in searched.rglob("*.py")
-            if str(path.relative_to(root)) not in _DUMP_EXEMPT
+            if path.relative_to(root).as_posix() not in _DUMP_EXEMPT
             and _DUMP.search(path.read_text(encoding="utf-8"))
         )
 

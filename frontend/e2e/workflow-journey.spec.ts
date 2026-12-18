@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { AUTH_STATE, nowListed, submitDialog } from "./helpers";
+import { AUTH_STATE, apiPathForPage, nowListed, submitDialog } from "./helpers";
 
 test.use({ storageState: AUTH_STATE, hasTouch: true });
 
@@ -21,6 +21,7 @@ test("a workflow publishes, returns output and keeps run controls reachable on a
   await nowListed(page.request, "/api/workflows", "name", name);
   await expect(page).toHaveURL(/\/workflows\/[^/?]+$/);
   const workflowPath = new URL(page.url()).pathname;
+  const workflowApiPath = apiPathForPage(page);
   await page.getByRole("button", { name: "Add a step after Manual (Out)", exact: true }).click();
   await page.getByRole("option", { name: /^Finish/ }).click();
   await page.getByRole("option", { name: /^Output/ }).click();
@@ -30,7 +31,7 @@ test("a workflow publishes, returns output and keeps run controls reachable on a
   await page.getByRole("button", { name: "Publish", exact: true }).click();
   const publish = page.getByRole("dialog");
   const published = page.waitForResponse(
-    (response) => new URL(response.url()).pathname === `/api${workflowPath}/publish`,
+    (response) => new URL(response.url()).pathname === `${workflowApiPath}/publish`,
   );
   await publish.getByRole("button", { name: "Publish version", exact: true }).click();
   expect((await published).ok()).toBe(true);
@@ -81,5 +82,5 @@ test("a workflow publishes, returns output and keeps run controls reachable on a
   await page.reload();
   await page.getByRole("tab", { name: "Output", exact: true }).click();
   await expect(page.getByRole("main")).toContainText(answer);
-  expect((await page.request.delete(`/api${workflowPath}`)).ok()).toBe(true);
+  expect((await page.request.delete(workflowApiPath)).ok()).toBe(true);
 });

@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { AUTH_STATE, nowListed, submitDialog } from "./helpers";
+import { AUTH_STATE, apiPathForPage, nowListed, submitDialog } from "./helpers";
 
 test.use({ storageState: AUTH_STATE });
 
@@ -23,7 +23,7 @@ for (const viewport of [
     });
     await nowListed(page.request, "/api/projects", "name", name);
     await expect(page).toHaveURL(/\/projects\/[^/?]+$/);
-    const projectPath = new URL(page.url()).pathname;
+    const projectPath = apiPathForPage(page);
     await page.getByRole("tab", { name: "Settings", exact: true }).click();
     const instructions = page.getByRole("textbox", { name: "Instructions", exact: true });
     const draft = "Finish every answer with a clear next step.";
@@ -35,7 +35,7 @@ for (const viewport of [
     await expect(instructions).toHaveValue(draft);
 
     // A refused write must leave both the user and the draft where they were.
-    const updatePath = `**/api${projectPath}`;
+    const updatePath = `**${projectPath}`;
     await page.route(updatePath, (route) =>
       route.request().method() === "PATCH"
         ? route.fulfill({ status: 409, json: { detail: "Project was changed elsewhere" } })
@@ -59,7 +59,7 @@ for (const viewport of [
     );
     await expect
       .poll(async () => {
-        const response = await page.request.get(`/api${projectPath}`);
+        const response = await page.request.get(projectPath);
         expect(response.ok()).toBe(true);
         return (await response.json()).instructions;
       })
@@ -67,7 +67,7 @@ for (const viewport of [
 
     const uploaded = page.waitForResponse(
       (response) =>
-        new URL(response.url()).pathname === `/api${projectPath}/files` &&
+        new URL(response.url()).pathname === `${projectPath}/files` &&
         response.request().method() === "POST" &&
         response.status() !== 401,
     );
@@ -95,6 +95,6 @@ for (const viewport of [
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
-    expect((await page.request.delete(`/api${projectPath}`)).ok()).toBe(true);
+    expect((await page.request.delete(projectPath)).ok()).toBe(true);
   });
 }

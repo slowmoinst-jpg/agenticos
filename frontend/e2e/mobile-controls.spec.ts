@@ -1,6 +1,7 @@
 import { test, expect } from "./fixtures";
 import {
   AUTH_STATE,
+  apiPathForPage,
   LIVE_TABLE_NAME,
   PYTHON_EDITOR_WORKFLOW,
   SEEDED_AGENT_NAME,
@@ -95,6 +96,7 @@ test("phone table controls fit, switch formats and persist a default view", asyn
   await nowListed(page.request, "/api/tables", "name", name);
   await expect(page).toHaveURL(/\/tables\/[^/?]+$/);
   const path = new URL(page.url()).pathname;
+  const apiPath = apiPathForPage(page);
   await page.setViewportSize({ width: 320, height: 844 });
   const format = page.getByRole("combobox", { name: "Format", exact: true });
   await expect(format).toHaveText("List");
@@ -147,7 +149,7 @@ test("phone table controls fit, switch formats and persist a default view", asyn
     .click();
   await expect
     .poll(async () => {
-      const response = await page.request.get(`/api${path}`);
+      const response = await page.request.get(apiPath);
       expect(response.ok()).toBe(true);
       const saved: { default_view_id: string | null } = await response.json();
       return saved.default_view_id;
@@ -173,7 +175,7 @@ test("phone table controls fit, switch formats and persist a default view", asyn
   await submitDialog(page, {
     dialog: rename,
     submit: rename.getByRole("button", { name: "Save", exact: true }),
-    path: `/api${path}/views`,
+    path: `${apiPath}/views`,
     method: "PATCH",
   });
   // The trigger also carries the view's record count; the name is its first span.
@@ -183,7 +185,7 @@ test("phone table controls fit, switch formats and persist a default view", asyn
       .locator("span")
       .first(),
   ).toHaveText("Phone view");
-  expect((await page.request.post(`/api${path}/archive`)).ok()).toBe(true);
+  expect((await page.request.post(`${apiPath}/archive`)).ok()).toBe(true);
 });
 
 test("phone catalog filters leave room for search and keep their accessible state", async ({

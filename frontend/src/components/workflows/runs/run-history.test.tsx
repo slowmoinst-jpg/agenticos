@@ -106,7 +106,7 @@ describe("RunHistory", () => {
     expect(screen.getByRole("columnheader", { name: "Run ID" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "12345678" })).toHaveAttribute(
       "href",
-      `/workflows/wf/runs/${id}`,
+      `/en/workflows/wf/runs/${id}`,
     );
     await user.click(screen.getByRole("button", { name: "Copy full ID for run 12345678" }));
 
@@ -126,7 +126,7 @@ describe("RunHistory", () => {
     render(<RunHistory />);
 
     const source = screen.getByRole("link", { name: "Contact intake · abcdef01" });
-    expect(source).toHaveAttribute("href", `/workflows/caller/runs/${parent}`);
+    expect(source).toHaveAttribute("href", `/en/workflows/caller/runs/${parent}`);
     expect(source.closest("td")).toHaveTextContent("Called by Contact intake");
     const click = new MouseEvent("click", { bubbles: true, cancelable: true });
     click.preventDefault();
@@ -169,7 +169,7 @@ describe("RunHistory", () => {
 
     const retryLink = screen.getByRole("link", { name: "Run old" });
     const retryRow = retryLink.closest("tr") as HTMLElement;
-    expect(retryLink).toHaveAttribute("href", "/workflows/wf/runs/old");
+    expect(retryLink).toHaveAttribute("href", "/en/workflows/wf/runs/old");
     expect(retryRow).toHaveTextContent("Retry of Run old");
     expect(within(retryRow).queryByText("Another workflow")).not.toBeInTheDocument();
   });

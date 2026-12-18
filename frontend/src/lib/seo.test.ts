@@ -37,7 +37,7 @@ describe("pageMetadata", () => {
   it("puts the locale in the canonical URL, because every public page has one", () => {
     const meta = pageMetadata({ title: "Terms", description: "…", path: "/legal/terms" });
 
-    expect(meta.alternates?.canonical).toBe(`${siteOrigin()}/en/legal/terms`);
+    expect(meta.alternates?.canonical).toBe(`${siteOrigin()}/ru/legal/terms`);
   });
 
   it("names the same page in every locale the deployment serves", () => {
@@ -54,6 +54,7 @@ describe("pageMetadata", () => {
       nl: `${siteOrigin()}/nl/legal/terms`,
       pt: `${siteOrigin()}/pt/legal/terms`,
       uk: `${siteOrigin()}/uk/legal/terms`,
+      ru: `${siteOrigin()}/ru/legal/terms`,
       vi: `${siteOrigin()}/vi/legal/terms`,
     });
   });
@@ -61,7 +62,7 @@ describe("pageMetadata", () => {
   it("canonicalises the home page as the locale root, not as a trailing slash", () => {
     const meta = pageMetadata({ title: SITE.name, description: "…" });
 
-    expect(meta.alternates?.canonical).toBe(`${siteOrigin()}/en`);
+    expect(meta.alternates?.canonical).toBe(`${siteOrigin()}/ru`);
     expect(meta.alternates?.languages).toEqual({
       en: `${siteOrigin()}/en`,
       pl: `${siteOrigin()}/pl`,
@@ -71,6 +72,7 @@ describe("pageMetadata", () => {
       nl: `${siteOrigin()}/nl`,
       pt: `${siteOrigin()}/pt`,
       uk: `${siteOrigin()}/uk`,
+      ru: `${siteOrigin()}/ru`,
       vi: `${siteOrigin()}/vi`,
     });
   });
@@ -124,10 +126,10 @@ describe("pageMetadata", () => {
     // a canonical nobody can reach.
     expect(
       pageMetadata({ title: "T", description: "…", path: "legal" }).alternates?.canonical,
-    ).toBe(`${siteOrigin()}/en/legal`);
+    ).toBe(`${siteOrigin()}/ru/legal`);
     expect(
       pageMetadata({ title: "T", description: "…", path: "/legal/" }).alternates?.canonical,
-    ).toBe(`${siteOrigin()}/en/legal`);
+    ).toBe(`${siteOrigin()}/ru/legal`);
   });
 
   it("says which locale a page is in, and which others exist", () => {
@@ -142,6 +144,7 @@ describe("pageMetadata", () => {
       OG_LOCALE.nl,
       OG_LOCALE.pt,
       OG_LOCALE.uk,
+      OG_LOCALE.ru,
       OG_LOCALE.vi,
     ]);
   });
@@ -195,7 +198,7 @@ describe("the canonical origin", () => {
       ?.canonical;
     vi.stubEnv("PUBLIC_SITE_URL", "https://second.example");
 
-    expect(canonical).toBe("https://first.example/en/login");
+    expect(canonical).toBe("https://first.example/ru/login");
     expect(siteOrigin()).toBe("https://second.example");
   });
 

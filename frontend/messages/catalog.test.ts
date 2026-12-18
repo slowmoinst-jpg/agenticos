@@ -11,6 +11,7 @@ import tr from "./tr.json";
 import fr from "./fr.json";
 import nl from "./nl.json";
 import pt from "./pt.json";
+import ru from "./ru.json";
 import uk from "./uk.json";
 import vi from "./vi.json";
 
@@ -348,6 +349,109 @@ function icuContract(message: string): IcuContract {
     plurals: [...plurals].sort(),
   };
 }
+
+describe("Russian catalogue", () => {
+  it("covers the English catalogue without missing or obsolete messages", () => {
+    expect(
+      entries(ru)
+        .map(([key]) => key)
+        .sort(),
+    ).toEqual(
+      entries(en)
+        .map(([key]) => key)
+        .sort(),
+    );
+  });
+
+  it("preserves arguments, rich-text tags and selector branches", () => {
+    const translated = new Map(entries(ru));
+    const mismatches = entries(en).flatMap(([key, message]) => {
+      const value = translated.get(key);
+      return value !== undefined &&
+        JSON.stringify(icuContract(message)) === JSON.stringify(icuContract(value))
+        ? []
+        : [key];
+    });
+    expect(mismatches).toEqual([]);
+  });
+
+  it("formats routine counts in Russian and keeps the welcome example literal", () => {
+    const t = createTranslator({
+      locale: "ru",
+      messages: {
+        count: ru.triggers.routineCount,
+        notifications: ru.notifications.triggerLabel,
+        hoursAgo: ru.time.hoursAgo,
+        welcome: ru.teams.proactive.welcomeTextPlaceholder,
+      },
+    });
+    expect(t("count", { count: 1 })).toBe("1 регулярная задача");
+    expect(t("count", { count: 21 })).toBe("21 регулярная задача");
+    expect(t("count", { count: 22 })).toBe("22 регулярные задачи");
+    expect(t("count", { count: 25 })).toBe("25 регулярных задач");
+    expect(t("notifications", { count: 0 })).toBe("Уведомления");
+    expect(t("notifications", { count: 22 })).toBe("Уведомления, 22 непрочитанных");
+    expect(t("hoursAgo", { count: 21 })).toBe("21 час назад");
+    expect(t("hoursAgo", { count: 22 })).toBe("22 часа назад");
+    expect(t("hoursAgo", { count: 25 })).toBe("25 часов назад");
+    expect(t("welcome")).toContain("{organization}");
+    expect(ru.agents.searchDocuments).toBe("search_documents");
+  });
+
+  it("formats step counts and schedule intervals in Russian", () => {
+    const t = createTranslator({
+      locale: "ru",
+      messages: { steps: ru.chat.browserShowSteps, interval: ru.workflows.nodeSummaryEvery.hours },
+    });
+    expect(t("steps", { count: 0 })).toBe("Шаги");
+    expect(t("steps", { count: 1 })).toBe("1 шаг");
+    expect(t("steps", { count: 2 })).toBe("2 шага");
+    expect(t("steps", { count: 5 })).toBe("5 шагов");
+    expect(t("steps", { count: 21 })).toBe("21 шаг");
+    expect(t("interval", { count: 1 })).toBe("Интервал: 1 час");
+    expect(t("interval", { count: 2 })).toBe("Интервал: 2 часа");
+    expect(t("interval", { count: 5 })).toBe("Интервал: 5 часов");
+    expect(t("interval", { count: 21 })).toBe("Интервал: 21 час");
+  });
+
+  it("keeps identifiers people must use in configuration and code", () => {
+    expect(ru.agents.whatThePageSuppliesHint).toContain("window.AgenticOSContext");
+    expect(ru.workflows.pythonWorkflowToolsHint).toContain("mcp__github__search_issues(query=...)");
+    expect(ru.workflowNodes.field.logic_if.config.condition.description).toContain(
+      "value.status == 'approved'",
+    );
+    expect(ru.workflowNodes.node.integration_odoo_sales_read_orders.description).toContain(
+      "sale.order",
+    );
+    expect(ru.apiKeys.personalConsentWhy).toContain("personal:consent");
+    expect(ru.datasets.importJsonlHint).toContain("expected_tool_calls");
+    expect(ru.datasets.importColumn.order_mode).toContain("any, in_order или exact");
+  });
+
+  it("warns that deleting a knowledge base cannot be undone at every document count", () => {
+    const t = createTranslator({
+      locale: "ru",
+      messages: { warning: ru.pages.kb.deleteCollectionWarning },
+    });
+    for (const count of [0, 1, 21]) {
+      expect(t("warning", { count })).toMatch(/восстановления|нельзя/);
+    }
+  });
+
+  it("describes table sharing without confusing it with secret access", () => {
+    const t = createTranslator({ locale: "ru", messages: ru.sharing });
+    const privateAccess = t("visibilityPrivateReaches", { resource: "table" });
+    expect(privateAccess).toContain("владельца");
+    expect(privateAccess).toContain("чьи роли дают доступ ко всем таким ресурсам");
+    for (const key of [
+      "visibilityPrivateReaches",
+      "visibilityOrgReaches",
+      "visibilityTeamReaches",
+    ] as const) {
+      expect(t(key, { resource: "table" })).not.toContain("секрет");
+    }
+  });
+});
 
 it("French covers the visual workspace, preview tool and onboarding messages", () => {
   const translated = new Map(entries(fr));
