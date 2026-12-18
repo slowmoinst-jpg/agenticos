@@ -99,6 +99,25 @@ export default defineConfig({
     /* Base URL to use in actions like `await page.goto('/')`. */
     baseURL: BASE_URL,
 
+    // Most journeys assert English labels. The deployed default is Russian, so
+    // start each otherwise-anonymous test with an explicit language choice.
+    // The setup project saves this cookie alongside the authenticated session.
+    storageState: {
+      cookies: [
+        {
+          name: "NEXT_LOCALE",
+          value: "en",
+          domain: "localhost",
+          path: "/",
+          expires: -1,
+          httpOnly: false,
+          secure: false,
+          sameSite: "Lax",
+        },
+      ],
+      origins: [],
+    },
+
     // `retain-on-failure`, not `on-first-retry`, because `retries` above is 0: a
     // test that flakes never gets a second attempt, so `on-first-retry` collected
     // a trace on none of them and the one artifact that names which locator was

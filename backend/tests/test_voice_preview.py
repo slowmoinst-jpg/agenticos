@@ -140,6 +140,12 @@ async def test_a_chinese_section_hears_the_chinese_sentence(world):
     assert world.said == [PREVIEW_LINES["zh-hans"]]
 
 
+async def test_russian_console_has_a_russian_preview(world):
+    service, _ = _service(world)
+    await service.preview(_ctx(), _block(), locale="ru")
+    assert world.said == [PREVIEW_LINES["ru"]]
+
+
 @pytest.mark.parametrize(
     "block",
     [
@@ -289,3 +295,5 @@ def test_every_console_language_has_a_voice_preview_line() -> None:
         == "zh-hant"
     )
     assert PREVIEW_LINES["zh-hant"].startswith("你好")
+    assert VoicePreviewRequest.model_validate({"voice": _block(), "locale": "ru"}).locale == "ru"
+    assert PREVIEW_LINES["ru"].startswith("Здравствуйте!")

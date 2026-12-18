@@ -31,7 +31,7 @@ it("announces a language change using its resolved URL without altering locale r
   expect(events.mock.calls[0]?.[0].type).toBe(NAVIGATION_START);
 });
 
-it("preserves the current route locale, object hrefs and default English navigation", () => {
+it("preserves the current route locale, object hrefs and default Russian navigation", () => {
   window.history.replaceState({}, "", "/pl/chat");
   locale.path.mockReturnValue("/pl/projects?team=one");
   const { result, rerender } = renderHook(useRouter);
@@ -45,6 +45,10 @@ it("preserves the current route locale, object hrefs and default English navigat
   expect(result.current).toBe(first);
   window.history.replaceState({}, "", "/chat");
   locale.path.mockReturnValue("/projects");
+  act(() => result.current.push("/projects"));
+  expect(locale.path).toHaveBeenLastCalledWith({ href: "/projects", locale: "ru" });
+  window.history.replaceState({}, "", "/en/chat");
+  locale.path.mockReturnValue("/en/projects");
   act(() => result.current.push("/projects"));
   expect(locale.path).toHaveBeenLastCalledWith({ href: "/projects", locale: "en" });
 });
@@ -60,7 +64,7 @@ it("does not start progress for replacing the same localized page", () => {
   window.history.replaceState({}, "", "/chat");
   locale.path.mockReturnValue("/projects");
   act(() => result.current.replace("/projects"));
-  expect(locale.path).toHaveBeenLastCalledWith({ href: "/projects", locale: "en" });
+  expect(locale.path).toHaveBeenLastCalledWith({ href: "/projects", locale: "ru" });
   expect(events.mock.calls[0]?.[0].type).toBe(NAVIGATION_START);
 });
 

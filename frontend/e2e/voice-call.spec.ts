@@ -327,4 +327,5 @@ test("an agent without a voice offers a muted call row that opens where calls ar
   await expect(row).toContainText("Turn on calls on its Voice card");
   await row.click();
   await expect(page).toHaveURL(/\/agents\/[^/]+#agent-voice$/);
+  await expect(page.getByRole("region", { name: "Voice calls" })).toBeVisible();
 });
