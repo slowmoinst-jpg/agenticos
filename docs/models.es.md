@@ -1,5 +1,5 @@
 ---
-source_sha: "38f6b04ea0b2"
+source_sha: "8e9e5761eba6"
 ---
 
 # Modelos y providers { #models-and-providers }
@@ -884,7 +884,7 @@ como un desplegable al que el provider responde 404. Un modelo que el snapshot
 conoce pero no tarifa simplemente no tiene ventana, que es el nulo descrito más
 abajo.
 
-Al abrir el selector de la suscripción se carga la lista incluida en el despliegue. El selector no consulta un catálogo en directo para cada cuenta. Las entradas de GPT-6.2 se verificaron en el servidor de Codex y dejan el contexto vacío hasta que se incorpore al catálogo de precios.
+El selector de la suscripción de Codex carga la lista incluida en el despliegue, también al actualizarla. Cuando eliges un inicio de sesión de ChatGPT, la plataforma comprueba que puedes usarlo sin leer ni renovar sus tokens. La disponibilidad del modelo para esa cuenta se comprueba al ejecutarlo. Las entradas de GPT-6.2 se verificaron en el servidor de Codex y dejan el contexto vacío hasta que se incorpore al catálogo de precios.
 
 | Provider | ids curados |
 |---|---|

@@ -839,7 +839,7 @@ a typo or a retired model is caught rather than shipped as a dropdown the provid
 answers 404 to. A model the snapshot knows but does not price simply has no window,
 which is the null described below.
 
-The subscription picker reads the deployment’s curated list when opened. It has no live account-specific catalog. GPT-6.2 entries were checked against the Codex app server and leave context blank until the pricing snapshot records it.
+The Codex subscription picker loads the deployment’s curated list, including on refresh. When you select a ChatGPT sign-in, the platform checks that you can use it without opening or refreshing its tokens. Model availability for that account is determined when a model runs. GPT-6.2 entries were checked against the Codex app server and leave context blank until the pricing snapshot records it.
 
 | Provider | Curated ids |
 |---|---|

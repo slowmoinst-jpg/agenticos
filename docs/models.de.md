@@ -1,5 +1,5 @@
 ---
-source_sha: "38f6b04ea0b2"
+source_sha: "8e9e5761eba6"
 ---
 
 # Modelle und Provider { #models-and-providers }
@@ -914,7 +914,7 @@ als Dropdown ausgeliefert, auf das der Provider mit 404 antwortet. Ein Modell,
 das der Snapshot kennt, aber nicht bepreist, hat schlicht kein Fenster — das ist
 das unten beschriebene Null.
 
-Die Modellauswahl verwendet beim Öffnen die Liste des Deployments. Ein kontospezifischer Live-Katalog wird nicht abgerufen. Die GPT-6.2-Einträge wurden über den Codex App Server geprüft. Das Kontextfenster bleibt leer, bis es im Preiskatalog steht.
+Die Modellauswahl für das Codex-Abonnement lädt auch beim Aktualisieren die mitgelieferte Liste. Wenn du eine ChatGPT-Anmeldung auswählst, prüft die Plattform, ob du sie verwenden darfst. Dabei liest oder erneuert sie keine Tokens. Ob das Modell für dieses Konto verfügbar ist, zeigt sich beim Ausführen. Die GPT-6.2-Einträge wurden über den Codex App Server geprüft. Das Kontextfenster bleibt leer, bis es im Preiskatalog steht.
 
 | Provider | Kuratierte Ids |
 |---|---|

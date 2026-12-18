@@ -73,7 +73,7 @@ from app.schemas.model_profile import ModelProfileUpdate, NativeRuntimeAvailabil
 from app.schemas.token_pricing import TokenPricing
 from app.services.access import AGENT, SECRET, accessible_ids, resolve_access
 from app.services.currency import CurrencyService
-from app.services.model_catalog import CUSTOM_LISTINGS, CatalogModel, models_for
+from app.services.model_catalog import CUSTOM_LISTINGS, CatalogModel, curated_models, models_for
 from app.services.model_outputs import model_outputs, not_chat_refusal
 from app.services.openai_codex import VaultCodexCredentials
 from app.services.organization_secret import OrganizationSecretService
@@ -471,11 +471,13 @@ class ModelProfileService:
         api: ModelApi | None = None,
         region: ModelRegion | None = None,
     ) -> CatalogModel | None:
-        """Read creation-time metadata using the selected authenticated gateway credential.
+        """Read creation-time metadata from the provider's listing or curated catalog.
 
         Read in the profile's region, so the model's metadata is the one its
         runs will be served with.
         """
+        if provider == "openai_codex":
+            return next((entry for entry in curated_models(provider) if entry.id == model), None)
         if provider == "openai_chatgpt":
             if secret_id is None:
                 raise refused_field("secret_id", "Choose the official ChatGPT grant first")
@@ -531,6 +533,9 @@ class ModelProfileService:
         Seeing a key is not reading it, so an endpoint of the caller's choosing
         must be one stored with the key's value; the provider's own API needs none.
         """
+        if provider == "openai_codex":
+            await OrganizationSecretService(self.db).check_codex_sign_in(ctx, secret_id)
+            return
         secret = await organization_secret_repo.get(
             self.db, secret_id, organization_id=ctx.organization_id
         )

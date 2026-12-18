@@ -432,6 +432,7 @@ async def list_provider_models(
 
     Bedrock uses catalog/account availability metadata and never tests inference
     from this read route. Invocation permissions still belong to an explicit run.
+    Codex uses the bundled catalog and checks a selected sign-in without opening it.
     """
     regional = PROVIDERS.get(provider)
     if region is not None and (regional is None or region not in regional.regions):
@@ -518,11 +519,14 @@ async def list_provider_models(
         # carries it is trimmed: the listing is asked for where the requests go.
         if (spec := PROVIDERS.get(provider)) is not None:
             base_url = spec.endpoint(base_url)
-    sends_key = base_url is None or CUSTOM_LISTINGS[provider]
-    if base_url is not None and sends_key and secret_id is None:
-        raise refused_field("secret_id", "Choose a vault key before listing this endpoint")
-    api_key = (
-        await secrets.listing_key(
+    api_key = None
+    if provider == "openai_codex":
+        if secret_id is not None:
+            await secrets.check_codex_sign_in(ctx, secret_id)
+    elif base_url is None or CUSTOM_LISTINGS[provider]:
+        if base_url is not None and secret_id is None:
+            raise refused_field("secret_id", "Choose a vault key before listing this endpoint")
+        api_key = await secrets.listing_key(
             ctx,
             provider,
             secret_id=secret_id,
@@ -534,9 +538,6 @@ async def list_provider_models(
                 else base_url
             ),
         )
-        if sends_key
-        else None
-    )
     models, source = await models_for(
         provider,
         api_key=api_key,

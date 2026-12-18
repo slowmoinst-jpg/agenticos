@@ -665,6 +665,12 @@ class OrganizationSecretService:
 
         return await account_models(self.db, ctx, secret_id)
 
+    async def check_codex_sign_in(self, ctx: AuthContext, secret_id: UUID) -> None:
+        """Validate a selected Codex sign-in without opening or refreshing it."""
+        secret = await self.check_sendable(ctx, secret_id, None, field="secret_id")
+        if secret.purpose != "openai_codex" or secret.kind != SecretKind.OPENAI_CODEX.value:
+            raise refused_field("secret_id", "Choose a ChatGPT (Codex subscription) sign-in")
+
     async def bedrock_models(
         self, ctx: AuthContext, secret_id: UUID, *, refresh: bool = False
     ) -> list[CatalogModel]:

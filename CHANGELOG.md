@@ -19,6 +19,11 @@ Two things are versioned separately from this file and worth knowing about:
 
 ## [Unreleased]
 
+### Fixed
+
+- Refresh the Codex subscription model catalog and save a model profile using
+  the selected ChatGPT sign-in.
+
 ## [1.126.0] - 2026-12-16
 
 ### Added
