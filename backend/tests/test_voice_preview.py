@@ -116,6 +116,12 @@ async def test_dutch_console_has_a_dutch_preview(world):
     assert world.said == [PREVIEW_LINES["nl"]]
 
 
+async def test_russian_console_has_a_russian_preview(world):
+    service, _ = _service(world)
+    await service.preview(_ctx(), _block(), locale="ru")
+    assert world.said == [PREVIEW_LINES["ru"]]
+
+
 @pytest.mark.parametrize(
     "block",
     [
@@ -255,3 +261,5 @@ def test_every_console_language_has_a_voice_preview_line() -> None:
     assert VoicePreviewRequest.model_validate({"voice": _block(), "locale": "pt"}).locale == "pt"
     assert VoicePreviewRequest.model_validate({"voice": _block(), "locale": "uk"}).locale == "uk"
     assert PREVIEW_LINES["uk"].startswith("Вітаю!")
+    assert VoicePreviewRequest.model_validate({"voice": _block(), "locale": "ru"}).locale == "ru"
+    assert PREVIEW_LINES["ru"].startswith("Здравствуйте!")
