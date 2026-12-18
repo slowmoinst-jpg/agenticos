@@ -18,7 +18,12 @@ from app.api.routes.v1 import model_providers
 from app.core.config import settings
 from app.core.exceptions import InUseError
 from app.core.permissions import AuthContext, OrgRoleName
+from app.core.secret_kinds import SecretKind
+from app.db.models.organization_secret import OrganizationSecret
+from app.db.models.resource_grant import Visibility
 from app.main import app
+from app.repositories import credential as profile_repo
+from app.repositories import organization_secret as secret_repo
 from app.schemas.model_profile import ModelProfileRead
 from app.services.model_catalog import CatalogModel
 
@@ -100,15 +105,141 @@ async def test_an_api_the_platform_does_not_know_is_refused(
 
 
 @pytest.fixture
-def owner() -> Iterator[None]:
-    app.dependency_overrides[deps.get_auth_context] = lambda: AuthContext(
+def owner() -> Iterator[AuthContext]:
+    ctx = AuthContext(
         user_id=uuid.uuid4(),
         organization_id=uuid.uuid4(),
         role=OrgRoleName.OWNER.value,
         is_app_admin=False,
     )
-    yield
+    app.dependency_overrides[deps.get_auth_context] = lambda: ctx
+    yield ctx
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def codex_sign_in(owner: AuthContext, monkeypatch: pytest.MonkeyPatch) -> OrganizationSecret:
+    secret = OrganizationSecret(
+        id=uuid.uuid4(),
+        organization_id=owner.organization_id,
+        owner_user_id=owner.user_id,
+        visibility=Visibility.PRIVATE.value,
+        kind=SecretKind.OPENAI_CODEX.value,
+        purpose="openai_codex",
+    )
+    # Neither the catalog nor saving a profile needs the sealed payload.
+    monkeypatch.setattr(secret_repo, "get", AsyncMock(return_value=secret))
+    return secret
+
+
+async def test_refreshing_codex_models_with_the_selected_sign_in(
+    client: AsyncClient, codex_sign_in: OrganizationSecret
+) -> None:
+    response = await client.get(
+        f"{_V1}/providers/openai_codex/models",
+        params={"secret_id": str(codex_sign_in.id), "refresh": "true"},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["source"] == "curated"
+    assert {"gpt-6.2-sol", "gpt-6.2-astra"} <= {
+        item["id"] for item in body["items"] if item["chat_capable"]
+    }
+
+
+async def test_codex_catalog_is_available_before_selecting_a_sign_in(
+    client: AsyncClient, owner: AuthContext, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    list_secrets = AsyncMock()
+    monkeypatch.setattr(secret_repo, "list_secrets", list_secrets)
+
+    response = await client.get(f"{_V1}/providers/openai_codex/models")
+
+    assert response.status_code == 200
+    assert response.json()["source"] == "curated"
+    assert response.json()["total"] > 0
+    list_secrets.assert_not_awaited()
+
+
+def _codex_profile(secret: OrganizationSecret) -> dict[str, str]:
+    return {
+        "label": "Personal Codex",
+        "provider": "openai_codex",
+        "model": "gpt-5.3-codex",
+        "secret_id": str(secret.id),
+    }
+
+
+async def test_saving_a_model_profile_with_a_codex_sign_in(
+    client: AsyncClient, codex_sign_in: OrganizationSecret, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    data = _codex_profile(codex_sign_in)
+    stored = _stored(data["model"])
+    stored.provider = data["provider"]
+    stored.secret_id = codex_sign_in.id
+    create = AsyncMock(return_value=stored)
+    list_secrets = AsyncMock(return_value=[codex_sign_in])
+    monkeypatch.setattr(profile_repo, "get_profile_by_label", AsyncMock(return_value=None))
+    monkeypatch.setattr(profile_repo, "create_profile", create)
+    monkeypatch.setattr(secret_repo, "list_secrets", list_secrets)
+    monkeypatch.setattr("app.services.model_profile.record_audit", AsyncMock())
+    monkeypatch.setattr("app.services.system_agents.SystemAgentService.adopt_model", AsyncMock())
+
+    response = await client.post(f"{_V1}/providers/model-profiles", json=data)
+
+    assert response.status_code == 201
+    assert response.json()["secret_id"] == data["secret_id"]
+    assert create.await_args.kwargs["secret_id"] == codex_sign_in.id
+    assert create.await_args.kwargs["provider"] == "openai_codex"
+    assert create.await_args.kwargs["context_length"] > 0
+    list_secrets.assert_not_awaited()
+
+
+@pytest.mark.security
+@pytest.mark.parametrize(
+    ("field", "message"),
+    [
+        ("kind", "Choose a ChatGPT (Codex subscription) sign-in"),
+        ("purpose", "Choose a ChatGPT (Codex subscription) sign-in"),
+        ("owner_user_id", "That key is not in this organization's vault"),
+        ("organization_id", "That key is not in this organization's vault"),
+    ],
+)
+async def test_codex_catalog_and_profile_reject_an_unsuitable_sign_in(
+    client: AsyncClient,
+    codex_sign_in: OrganizationSecret,
+    monkeypatch: pytest.MonkeyPatch,
+    field: str,
+    message: str,
+) -> None:
+    ctx = AuthContext(
+        user_id=codex_sign_in.owner_user_id,
+        organization_id=codex_sign_in.organization_id,
+        role=OrgRoleName.BUILDER.value,
+        is_app_admin=False,
+    )
+    app.dependency_overrides[deps.get_auth_context] = lambda: ctx
+    setattr(codex_sign_in, field, "api_key" if field in {"kind", "purpose"} else uuid.uuid4())
+    create = AsyncMock()
+    monkeypatch.setattr(profile_repo, "get_profile_by_label", AsyncMock(return_value=None))
+    monkeypatch.setattr(profile_repo, "create_profile", create)
+    monkeypatch.setattr(
+        "app.services.access.resource_grant_repo.get_level", AsyncMock(return_value=None)
+    )
+
+    listing = await client.get(
+        f"{_V1}/providers/openai_codex/models",
+        params={"secret_id": str(codex_sign_in.id), "refresh": "true"},
+    )
+    profile = await client.post(
+        f"{_V1}/providers/model-profiles", json=_codex_profile(codex_sign_in)
+    )
+
+    for response in (listing, profile):
+        assert response.status_code == 400
+        assert response.json()["error"]["message"] == message
+    create.assert_not_awaited()
 
 
 def _stored(model: str) -> MagicMock:

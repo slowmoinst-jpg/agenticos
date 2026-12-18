@@ -1,5 +1,5 @@
 ---
-source_sha: "0255e77c8244"
+source_sha: "5230f02fdc3a"
 ---
 
 # Modele i providery { #models-and-providers }
@@ -911,7 +911,7 @@ tak właśnie literówka albo wycofany model jest łapany zamiast wysyłany jako
 rozwijana, na którą provider odpowiada 404. Model, który migawka zna, ale którego
 nie wycenia, po prostu nie ma okna, co jest nullem opisanym poniżej.
 
-Selektor subskrypcji pobiera po otwarciu listę dostarczaną z wdrożeniem. Nie pobiera katalogu dla danego konta na żywo. Wpisy GPT-6.2 sprawdzono w Codex app server. Rozmiar kontekstu pozostaje pusty do czasu uzupełnienia katalogu cen.
+Selektor subskrypcji Codex wczytuje listę dostarczaną z wdrożeniem, także podczas odświeżania. Po wybraniu danych logowania do ChatGPT platforma sprawdza, czy możesz z nich korzystać, bez odczytywania ani odświeżania tokenów. Dostępność modelu dla tego konta jest sprawdzana przy uruchomieniu. Wpisy GPT-6.2 sprawdzono w Codex app server. Rozmiar kontekstu pozostaje pusty do czasu uzupełnienia katalogu cen.
 
 | Provider | Kuratorowane id |
 |---|---|
