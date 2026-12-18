@@ -192,11 +192,11 @@ describe("a run's page", () => {
 
     expect(screen.getByRole("link", { name: "Contact intake · caller-r" })).toHaveAttribute(
       "href",
-      "/workflows/caller/runs/caller-run",
+      "/en/workflows/caller/runs/caller-run",
     );
     expect(screen.getByRole("link", { name: "Run original" })).toHaveAttribute(
       "href",
-      "/workflows/w1/runs/original",
+      "/en/workflows/w1/runs/original",
     );
     expect(state.readCause).toHaveBeenLastCalledWith(null);
   });
@@ -209,7 +209,7 @@ describe("a run's page", () => {
     expect(state.readCause).toHaveBeenLastCalledWith("caller-run");
     expect(screen.getByRole("link", { name: "Run caller-r" })).toHaveAttribute(
       "href",
-      "/workflows/caller/runs/caller-run",
+      "/en/workflows/caller/runs/caller-run",
     );
 
     state.runSource.causing_run = null;

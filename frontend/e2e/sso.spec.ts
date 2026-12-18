@@ -43,7 +43,7 @@ test.describe("Single sign-on", () => {
 
   test.beforeEach(async ({ page }) => {
     await page.context().clearCookies();
-    await page.goto("/login");
+    await page.goto("/en/login");
   });
 
   test("the button says what the deployment calls its provider", async ({ page }) => {

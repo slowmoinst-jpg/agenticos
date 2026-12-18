@@ -47,18 +47,18 @@ afterEach(() => {
 });
 
 it.each(["push", "replace"] as const)(
-  "%s switches to canonical English with its fragment and cookie already synchronized",
+  "%s switches to canonical Russian with its fragment and cookie already synchronized",
   (method) => {
     const cookieWrites = vi.spyOn(document, "cookie", "set");
     next[method].mockImplementation(() => {
-      expect(document.cookie).toContain(`${LOCALE_COOKIE_NAME}=en`);
+      expect(document.cookie).toContain(`${LOCALE_COOKIE_NAME}=ru`);
       expect(document.cookie).toContain("locale-router-sentinel=kept");
     });
     const { result } = renderHook(useRouter, { wrapper: Wrapper });
 
     act(() =>
       result.current[method]("/sandboxes?qa_locale_probe=owned-regression#language-proof", {
-        locale: "en",
+        locale: "ru",
         scroll: false,
         transitionTypes: ["language"],
       }),
@@ -69,21 +69,26 @@ it.each(["push", "replace"] as const)(
       { scroll: false, transitionTypes: ["language"] },
     );
     const write = cookieWrites.mock.calls.at(-1)?.[0];
-    expect(write).toContain(`${LOCALE_COOKIE_NAME}=en;`);
+    expect(write).toContain(`${LOCALE_COOKIE_NAME}=ru;`);
     expect(write).toContain(`max-age=${LOCALE_COOKIE_MAX_AGE}`);
     expect(write).toMatch(/;\s*path=\/(?:;|$)/i);
     expect(write).toMatch(/;\s*samesite=lax(?:;|$)/i);
   },
 );
 
-it("keeps non-default locale navigation and its preference cookie together", () => {
-  const { result } = renderHook(useRouter, { wrapper: Wrapper });
+it.each(["en", "vi"] as const)(
+  "keeps %s navigation and its preference cookie together",
+  (locale) => {
+    const { result } = renderHook(useRouter, { wrapper: Wrapper });
 
-  act(() => result.current.push("/chat?id=conversation#message", { locale: "vi", scroll: false }));
+    act(() => result.current.push("/chat?id=conversation#message", { locale, scroll: false }));
 
-  expect(next.push).toHaveBeenCalledWith("/vi/chat?id=conversation#message", { scroll: false });
-  expect(document.cookie).toContain(`${LOCALE_COOKIE_NAME}=vi`);
-});
+    expect(next.push).toHaveBeenCalledWith(`/${locale}/chat?id=conversation#message`, {
+      scroll: false,
+    });
+    expect(document.cookie).toContain(`${LOCALE_COOKIE_NAME}=${locale}`);
+  },
+);
 
 it("keeps ordinary object navigation and the other router methods unchanged", () => {
   const { result } = renderHook(useRouter, { wrapper: Wrapper });

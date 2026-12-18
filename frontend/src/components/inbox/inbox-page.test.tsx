@@ -295,13 +295,13 @@ describe("waiting workflow questions", () => {
       within(section).getByRole("link", { name: /Order review.*Confirm scope/ }),
     ).toHaveAttribute(
       "href",
-      "/workflows/order-workflow/runs/order-run#workflow-question-scope-step",
+      "/en/workflows/order-workflow/runs/order-run#workflow-question-scope-step",
     );
     expect(
       within(section).getByRole("link", { name: /Order review.*Choose format/ }),
     ).toHaveAttribute(
       "href",
-      "/workflows/order-workflow/runs/order-run#workflow-question-format-step",
+      "/en/workflows/order-workflow/runs/order-run#workflow-question-format-step",
     );
     expect(within(section).getByRole("link", { name: /Order review.*Agent step/ })).toBeVisible();
     expect(screen.getByLabelText("6 waiting")).toBeVisible();

@@ -721,14 +721,14 @@ describe("event source management", () => {
     expect(dialog.getByText("Private workflow").closest("a")).toBeNull();
     expect(dialog.getByRole("link", { name: "Routine · Paused" })).toHaveAttribute(
       "href",
-      "/routines?routine=r3",
+      "/en/routines?routine=r3",
     );
     expect(
       dialog.getByRole("link", { name: "Private workflow · Routine · Active" }),
-    ).toHaveAttribute("href", "/routines?routine=r4");
+    ).toHaveAttribute("href", "/en/routines?routine=r4");
     expect(dialog.getByRole("link", { name: "Issue triage · Workflow · Active" })).toHaveAttribute(
       "href",
-      "/workflows/w5",
+      "/en/workflows/w5",
     );
   });
 

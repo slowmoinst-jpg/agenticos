@@ -55,7 +55,8 @@ describe("the locale a visitor picked", () => {
 
   it("loses to the path when the two disagree, so a shared URL means what it says", () => {
     expect(redirectedTo(middleware(request("/pl/orgs", { locale: "en" })))).toBeNull();
-    expect(redirectedTo(middleware(request("/orgs", { locale: "en" })))).toBeNull();
+    expect(redirectedTo(middleware(request("/orgs", { locale: "en" })))).toBe("/en/orgs");
+    expect(redirectedTo(middleware(request("/orgs", { locale: "ru" })))).toBeNull();
   });
 });
 
@@ -64,7 +65,7 @@ describe("a visitor who picked nothing", () => {
     expect(redirectedTo(middleware(request("/orgs")))).toBeNull();
   });
 
-  it("is served English even from a Polish browser", () => {
+  it("is served the default Russian locale even from a Polish browser", () => {
     // `localeDetection: false` is deliberate - Polish is opted into, never sniffed.
     // Reading the cookie by hand is what must not quietly reintroduce the header.
     expect(

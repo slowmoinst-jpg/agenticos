@@ -35,7 +35,7 @@ test.describe("Authentication", () => {
     await page.goto("/");
 
     await expect(page).toHaveURL(/\/login$/);
-    await expect(page.getByRole("heading", { name: /sign in|log in/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Войти", exact: true })).toBeVisible();
   });
 
   test("the root keeps the locale it was reached on", async ({ page }) => {
@@ -57,9 +57,9 @@ test.describe("Authentication", () => {
       timeout: 30_000,
     });
 
-    await page.getByLabel("Email").fill(OWNER_EMAIL);
-    await page.getByLabel("Password").fill(OWNER_PASSWORD);
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await page.getByLabel("Электронная почта").fill(OWNER_EMAIL);
+    await page.getByLabel("Пароль").fill(OWNER_PASSWORD);
+    await page.getByRole("button", { name: "Войти", exact: true }).click();
 
     await expect(page).toHaveURL(/\/agents\?tab=all#list$/, { timeout: 30_000 });
   });
@@ -188,8 +188,6 @@ test.describe("Authentication", () => {
  * without touching the one everything else runs on.
  */
 test.describe("Signing out", () => {
-  test.use({ storageState: { cookies: [], origins: [] } });
-
   test("ends the session, not just the page", async ({ page }) => {
     await page.goto("/login");
     await page.getByLabel("Email").fill(OWNER_EMAIL);

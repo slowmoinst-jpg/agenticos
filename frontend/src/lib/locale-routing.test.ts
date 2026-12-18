@@ -34,6 +34,7 @@ describe("localePrefixOf", () => {
 
 describe("pickedLocale", () => {
   it("names a locale this deployment serves", () => {
+    expect(pickedLocale("en")).toBe("en");
     expect(pickedLocale("pl")).toBe("pl");
     expect(pickedLocale("tr")).toBe("tr");
     expect(pickedLocale("uk")).toBe("uk");
@@ -41,7 +42,7 @@ describe("pickedLocale", () => {
   });
 
   it("answers null for the default, which needs no prefix", () => {
-    expect(pickedLocale("en")).toBeNull();
+    expect(pickedLocale("ru")).toBeNull();
   });
 
   it("answers null for nothing, for empty, and for a locale we do not serve", () => {
