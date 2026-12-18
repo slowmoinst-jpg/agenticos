@@ -398,6 +398,46 @@ describe("Russian catalogue", () => {
     expect(ru.agents.searchDocuments).toBe("search_documents");
   });
 
+  it("formats step counts and schedule intervals in Russian", () => {
+    const t = createTranslator({
+      locale: "ru",
+      messages: { steps: ru.chat.browserShowSteps, interval: ru.workflows.nodeSummaryEvery.hours },
+    });
+    expect(t("steps", { count: 0 })).toBe("Шаги");
+    expect(t("steps", { count: 1 })).toBe("1 шаг");
+    expect(t("steps", { count: 2 })).toBe("2 шага");
+    expect(t("steps", { count: 5 })).toBe("5 шагов");
+    expect(t("steps", { count: 21 })).toBe("21 шаг");
+    expect(t("interval", { count: 1 })).toBe("Интервал: 1 час");
+    expect(t("interval", { count: 2 })).toBe("Интервал: 2 часа");
+    expect(t("interval", { count: 5 })).toBe("Интервал: 5 часов");
+    expect(t("interval", { count: 21 })).toBe("Интервал: 21 час");
+  });
+
+  it("keeps identifiers people must use in configuration and code", () => {
+    expect(ru.agents.whatThePageSuppliesHint).toContain("window.AgenticOSContext");
+    expect(ru.workflows.pythonWorkflowToolsHint).toContain("mcp__github__search_issues(query=...)");
+    expect(ru.workflowNodes.field.logic_if.config.condition.description).toContain(
+      "value.status == 'approved'",
+    );
+    expect(ru.workflowNodes.node.integration_odoo_sales_read_orders.description).toContain(
+      "sale.order",
+    );
+    expect(ru.apiKeys.personalConsentWhy).toContain("personal:consent");
+    expect(ru.datasets.importJsonlHint).toContain("expected_tool_calls");
+    expect(ru.datasets.importColumn.order_mode).toContain("any, in_order или exact");
+  });
+
+  it("warns that deleting a knowledge base cannot be undone at every document count", () => {
+    const t = createTranslator({
+      locale: "ru",
+      messages: { warning: ru.pages.kb.deleteCollectionWarning },
+    });
+    for (const count of [0, 1, 21]) {
+      expect(t("warning", { count })).toMatch(/восстановления|нельзя/);
+    }
+  });
+
   it("describes table sharing without confusing it with secret access", () => {
     const t = createTranslator({ locale: "ru", messages: ru.sharing });
     const privateAccess = t("visibilityPrivateReaches", { resource: "table" });
