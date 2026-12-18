@@ -90,6 +90,14 @@ it.each(["en", "vi"] as const)(
   },
 );
 
+it("keeps the fragment when following a link in the current locale", () => {
+  const { result } = renderHook(useRouter, { wrapper: Wrapper });
+
+  act(() => result.current.push("/agents/one#agent-voice"));
+
+  expect(next.push).toHaveBeenCalledWith("/pl/agents/one#agent-voice");
+});
+
 it("keeps ordinary object navigation and the other router methods unchanged", () => {
   const { result } = renderHook(useRouter, { wrapper: Wrapper });
 

@@ -6,6 +6,7 @@ import {
   type Locator,
   type Page,
 } from "@playwright/test";
+import { locales } from "../src/lib/locales";
 
 /**
  * Shared vocabulary for the E2E suite.
@@ -21,6 +22,13 @@ import {
  * learn that the test, not the page, was misconfigured.
  */
 export const AUTH_STATE = ".playwright/.auth/user.json";
+
+/** API routes are not prefixed by the language used for the page. */
+export function apiPathForPage(page: Page): string {
+  const segments = new URL(page.url()).pathname.split("/");
+  if (locales.some((locale) => locale === segments[1])) segments.splice(1, 1);
+  return `/api${segments.join("/")}`;
+}
 
 /**
  * The owner `agenticos cmd bootstrap` creates.
