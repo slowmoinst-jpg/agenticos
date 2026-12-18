@@ -1,6 +1,7 @@
 import { expect, test } from "./fixtures";
 import {
   AUTH_STATE,
+  apiPathForPage,
   confirmItIsYou,
   nowListed,
   nowMatching,
@@ -32,7 +33,7 @@ test("CSV mapping preserves the chosen value across import, views and reload", a
   });
   await nowListed(page.request, "/api/tables", "name", name);
   await expect(page).toHaveURL(/\/tables\/[^/?]+$/);
-  const tablePath = new URL(page.url()).pathname;
+  const tablePath = apiPathForPage(page);
   await page.getByRole("button", { name: "More actions", exact: true }).click();
   await page.getByRole("menuitem", { name: "Import", exact: true }).click();
   const importer = page.getByRole("dialog");
@@ -51,7 +52,7 @@ test("CSV mapping preserves the chosen value across import, views and reload", a
   await importer.getByRole("button", { name: "Close", exact: true }).first().click();
   const record = await nowMatching(
     page.request,
-    `/api${tablePath}/records`,
+    `${tablePath}/records`,
     (row) => recordValues(row).includes("Preserved value"),
     "the preserved CSV value",
   );
@@ -78,7 +79,7 @@ test("CSV mapping preserves the chosen value across import, views and reload", a
   expect((await written).ok()).toBe(true);
   await nowMatching(
     page.request,
-    `/api${tablePath}/records`,
+    `${tablePath}/records`,
     (row) => row.id === record.id && recordValues(row).includes("Reviewed value"),
     "the edited CSV record",
   );
@@ -89,11 +90,11 @@ test("CSV mapping preserves the chosen value across import, views and reload", a
   await submitDialog(page, {
     dialog: add,
     submit: add.getByRole("button", { name: "Add record", exact: true }),
-    path: `/api${tablePath}/records`,
+    path: `${tablePath}/records`,
   });
   await nowMatching(
     page.request,
-    `/api${tablePath}/records`,
+    `${tablePath}/records`,
     (row) => recordValues(row).includes("Manual record"),
     "the manually added record",
   );
@@ -119,7 +120,7 @@ test("CSV mapping preserves the chosen value across import, views and reload", a
   await page.getByRole("dialog").getByRole("button", { name: "Clear all", exact: true }).click();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("main")).toContainText("Manual record");
-  expect((await page.request.post(`/api${tablePath}/archive`)).ok()).toBe(true);
+  expect((await page.request.post(`${tablePath}/archive`)).ok()).toBe(true);
 });
 
 test("a knowledge base indexes a file, searches its source and recovers from a refusal", async ({

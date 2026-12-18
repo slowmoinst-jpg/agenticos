@@ -283,11 +283,11 @@ describe("pointAt", () => {
   });
 
   it("takes the default locale's prefix to mean no prefix", async () => {
-    // `/en/agents` is served as `/agents`.
+    // `/ru/agents` is served as `/agents`.
     window.history.replaceState(null, "", "/agents");
     document.body.innerHTML = `<button data-tour="agents-new">New</button>`;
 
-    await expect(pointAt("agents-new", "/en/agents")).resolves.toBe(true);
+    await expect(pointAt("agents-new", "/ru/agents")).resolves.toBe(true);
   });
 
   it("switches the tab a control lives behind, and leaves focus where it was", async () => {

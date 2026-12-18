@@ -81,7 +81,7 @@ import type { WorkspaceEnvironment } from "./chat-workspace-context";
 import type { EnvironmentExecutionTarget } from "@/lib/conversation-environments-api";
 import { SourcesPanel } from "./sources-panel";
 import type { ComposerCall } from "./composer-sheet";
-import { useConsoleRouter } from "@/hooks/use-console-router";
+import { useRouter } from "@/lib/locale-navigation";
 import { MessageList, coalesceActivity } from "./message-list";
 import { TurnRail } from "./turn-rail";
 import { DelegationPanels } from "./delegation-panel";
@@ -1561,7 +1561,7 @@ function ChatUIContent({
   const delegatingAgentId = useAgentSelectionStore((state) => state.selectedAgentId);
   const { user: authUser } = useAuthStore();
   const callAgent = knownAgents.find((agent) => agent.id === selectedAgentId);
-  const router = useConsoleRouter();
+  const router = useRouter();
   // A spoken turn's time until its saved message brings its own. Captions
   // arrive only once the call is live, which is when it has a start.
   const callStartedAt = useMemo(() => new Date(voice.call.startedAt ?? 0), [voice.call.startedAt]);

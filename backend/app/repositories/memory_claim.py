@@ -90,7 +90,7 @@ class _PgVectorType(UserDefinedType[object]):
 
     cache_ok = True
 
-    def get_col_spec(self, **kw: object) -> str:
+    def get_col_spec(self, **_kw: object) -> str:
         return "vector"
 
 
