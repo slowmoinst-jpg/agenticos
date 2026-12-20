@@ -1944,7 +1944,7 @@ function ChatUIContent({
   const roomDropArea = useRef<HTMLDivElement>(null);
   const threadKey = draftScope + ":" + threadRoot?.id;
   const callAgent = knownAgents.find((agent) => agent.id === selectedAgentId);
-  const router = useRouter();
+  const router = useConsoleRouter();
   // A spoken turn's time until its saved message brings its own. Captions
   // arrive only once the call is live, which is when it has a start.
   const callStartedAt = useMemo(() => new Date(voice.call.startedAt ?? 0), [voice.call.startedAt]);
