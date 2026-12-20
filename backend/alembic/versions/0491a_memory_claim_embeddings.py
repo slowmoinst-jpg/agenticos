@@ -20,6 +20,9 @@ Two design choices are recorded here:
 
 Revision ID: 0492_memory_claim_embeddings
 Revises: 0491_tool_call_ui_visibility
+
+The fork ran this revision in production before upstream added its own 0492.
+Keep the deployed revision ID even though the filename now sorts before 0492.
 """
 
 from collections.abc import Sequence
